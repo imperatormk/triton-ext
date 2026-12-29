@@ -10,8 +10,13 @@ import os as _os
 import re as _re
 import sys as _sys
 import struct as _struct
-from triton.backends.driver import (DriverBase, TensorDescABI,
-                                    decompose_descriptor, expand_signature)
+from triton.backends.driver import (DriverBase, decompose_descriptor,
+                                    expand_signature)
+try:
+    from triton.backends.driver import TensorDescABI
+    _DECOMPOSED: tuple = (TensorDescABI.DECOMPOSED, )
+except ImportError:  # Triton <= 3.9
+    _DECOMPOSED = (None, None)
 from triton.runtime.errors import OutOfResources
 from triton.tools.tensor_descriptor import TensorDescriptor
 from triton_apple_backend.hw_constants import TARGET as _TARGET
@@ -203,8 +208,7 @@ class MetalLauncher:
         non_constexpr_sig = [
             ty for ty in self.signature.values() if ty != 'constexpr'
         ]
-        expanded = expand_signature(non_constexpr_sig,
-                                    TensorDescABI.DECOMPOSED)
+        expanded = expand_signature(non_constexpr_sig, *_DECOMPOSED)
 
         # Scalars pack into one device buffer, so IR param order is
         # [pointers, packed_scalar_buf, system_values]. Tuple args flatten

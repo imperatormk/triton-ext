@@ -46,6 +46,9 @@ threadgroup are always read back from the compiled pipeline.
 This backend is a plugin: it compiles against an installed Triton and links
 `libtriton`, so Triton has to exist first and has to expose its symbols.
 
+Build the plugin against the Triton version you're using. The source also builds
+against Triton 3.9 and the commit pinned in `ci/triton-hash.txt` (tested in CI).
+
 Two requirements are non-negotiable:
 
 - **`TRITON_EXT_ENABLED=1`.** Off by default (`CMakeLists.txt` in the Triton
@@ -124,7 +127,7 @@ for exactly that name.
 The plugin target also builds the `metal_torch` ObjC++ bridge, which links the
 torch cmake found and dispatches MPS tensors zero-copy on torch's own stream;
 point `-DTorch_DIR` at a different torch and it links that one. The backend
-needs torch 2.11+ to run kernels and cmake fails if torch is missing.
+needs torch 2.11+ and cmake fails without it.
 
 ### If the backend is already installed
 

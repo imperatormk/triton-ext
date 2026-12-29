@@ -50,7 +50,8 @@ enum class EwOp {
 
 // A property of the operation. MSL has one
 // `/` and one `>>`, decided by the operand type, so `divui` on an i32 promotes
-// both operands to uint and the result matches.
+// both operands to uint. The result keeps the operand's type, so signed ops
+// that read it stay signed.
 inline bool needsUnsigned(EwOp op) {
   switch (op) {
   case EwOp::DivU:
@@ -102,11 +103,8 @@ inline EwTypes typesFor(EwOp op, ElemType elem) {
   if (elem.kind == ElemType::Kind::Bool)
     return t;
 
-  if (needsUnsigned(op)) {
+  if (needsUnsigned(op))
     t.operand.isUnsigned = true;
-    if (!isComparison(op))
-      t.result.isUnsigned = true;
-  }
   return t;
 }
 

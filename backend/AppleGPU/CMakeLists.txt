@@ -72,6 +72,9 @@ if(APPLE)
     # and has no other runtime. Failing here beats producing a wheel whose
     # backend silently deactivates at import.
     find_package(Torch REQUIRED)
+    if(Torch_VERSION VERSION_LESS 2.11)
+        message(FATAL_ERROR "metal_torch needs torch 2.11+, found ${Torch_VERSION}")
+    endif()
     set(BRIDGE_PY
         "${CMAKE_CURRENT_SOURCE_DIR}/python/triton_apple_backend")
 

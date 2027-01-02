@@ -1,5 +1,6 @@
 // The unstructured-CFG walk and device functions, plus tt.call.
 #include "AgpuEmitter.h"
+#include "agpu/emit/EmitWidenBf16.h"
 
 namespace mlir::triton::applegpu::bridge {
 
@@ -242,6 +243,8 @@ LogicalResult AgpuEmitter::addDeviceFn(triton::FuncOp func) {
     agpu_.pool.scratch("device fn", agpu::Bytes(poolBytes));
 
   const agpu::DeviceFnAbi abi = agpu::planDeviceFn(f);
+  agpu::widenBf16Locals(agpu_.context(), body);
+
   deviceFns_[func.getSymName().str()] = {f, abi};
   agpu_.addDeviceFn(std::move(f), std::move(paramNames), std::move(body));
   return success();

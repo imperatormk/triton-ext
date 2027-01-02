@@ -5,6 +5,7 @@
 
 #include "agpu/core/Names.h"
 #include "agpu/emit/EmitPrune.h"
+#include "agpu/emit/EmitWidenBf16.h"
 #include "agpu/msl/Printer.h"
 #include "agpu/msl/ShuffleSelect.h"
 #include "agpu/msl/ValueNumber.h"
@@ -449,6 +450,7 @@ agpu::BuiltBody AgpuEmitter::buildKernelBody(Region &region) {
   // emitted but unread. Metal drops the dead registers but not the barriers.
   agpu::pruneDead(out);
   agpu::pruneRedundantBarriers(out, kernelParams);
+  agpu::widenBf16Locals(agpu_.context(), out);
   return agpu::BuiltBody{std::move(out), body_.pool.usedBytes(),
                          agpu_.pool.plan().live.count()};
 }

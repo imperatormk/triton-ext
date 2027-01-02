@@ -100,6 +100,55 @@ template <class F> void forEachChildBlock(Stmt *s, F fn) {
   }
 }
 
+// Block children own their expressions, so only direct ones are slots here.
+#define EXPR_NODE(Name, Class)                                                 \
+  template <class F>                                                           \
+  inline void slotsOf([[maybe_unused]] Class *n, [[maybe_unused]] F &fn) {
+#define EXPR_CHILD(Class, field)                                               \
+  if (n->field)                                                                \
+    fn(n->field);
+#define EXPR_CHILD_LIST(Class, field)                                          \
+  for (Expr * &c : n->field)                                                   \
+    fn(c);
+#define STMT_NODE(Name, Class)                                                 \
+  template <class F>                                                           \
+  inline void slotsOf([[maybe_unused]] Class *n, [[maybe_unused]] F &fn) {
+#define STMT_CHILD_EXPR(Class, field)                                          \
+  if (n->field)                                                                \
+    fn(n->field);
+#define STMT_CHILD_EXPR_LIST(Class, field)                                     \
+  for (Expr * &c : n->field)                                                   \
+    fn(c);
+#define NODE_END }
+#include "NodesClosed.def"
+
+// Every expression a node owns directly, by reference so a caller can replace
+// it. An expression can be owned twice: a caller that rewrites in place must
+// remember what it has visited.
+template <class F> void forEachExprSlot(Expr *e, F fn) {
+  if (!e)
+    return;
+  switch (e->kind) {
+#define EXPR_NODE(Name, Class)                                                 \
+  case ExprKind::Name:                                                         \
+    slotsOf(static_cast<Class *>(e), fn);                                      \
+    return;
+#include "Nodes.def"
+  }
+}
+
+template <class F> void forEachExprSlot(Stmt *s, F fn) {
+  if (!s)
+    return;
+  switch (s->kind) {
+#define STMT_NODE(Name, Class)                                                 \
+  case StmtKind::Name:                                                         \
+    slotsOf(static_cast<Class *>(s), fn);                                      \
+    return;
+#include "Nodes.def"
+  }
+}
+
 namespace detail {
 template <class F> Visitor exprVisitor(F &f) {
   Visitor v;
